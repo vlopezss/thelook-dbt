@@ -1,0 +1,12 @@
+version: 2                              # the file format version dbt expects
+
+sources:                                # raw tables that dbt reads from but does not build
+  - name: thelook                       # a short nickname used in source('thelook', ...) calls
+    database: bigquery-public-data      # the Google Cloud project that owns the public data
+    schema: thelook_ecommerce           # the dataset inside that project
+    tables:                             # the raw tables this project uses
+      - name: users                     # one row per customer account
+      - name: orders                    # one row per order
+      - name: order_items               # one row per item inside an order
+      - name: products                  # one row per product in the catalog
+      - name: events                    # one row per action on the website, like viewing a page

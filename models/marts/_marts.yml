@@ -1,0 +1,73 @@
+version: 2                                                        # the file format version dbt expects
+
+models:                                                           # descriptions and tests for the star schema
+  - name: dim_customers                                           # the customer dimension
+    description: "One row per customer, with lifetime purchase totals and a Repeat, One-time, or No purchases segment."   # shown in the docs site
+    columns:                                                      # tests for individual columns
+      - name: customer_id                                         # the column being tested
+        data_tests: [unique, not_null]                                 # fails if any customer appears twice or has no ID
+
+  - name: dim_products                                            # the product dimension
+    description: "One row per product, with cost, list price, and margin."   # shown in the docs site
+    columns:                                                      # tests for individual columns
+      - name: product_id                                          # the column being tested
+        data_tests: [unique, not_null]                                 # fails if any product appears twice or has no ID
+
+  - name: dim_date                                                # the calendar dimension
+    description: "One row per calendar day, used to group facts by week, month, quarter, or year."   # shown in the docs site
+    columns:                                                      # tests for individual columns
+      - name: date_day                                            # the column being tested
+        data_tests: [unique, not_null]                                 # fails if any day appears twice or is missing
+
+  - name: fct_order_items                                         # the main sales fact table
+    description: "One row per item sold, with revenue, cost, and profit. Joins to dim_customers, dim_products, and dim_date."   # shown in the docs site
+    columns:                                                      # tests for individual columns
+      - name: order_item_id                                       # the column being tested
+        data_tests: [unique, not_null]                                 # fails if any item appears twice or has no ID
+      - name: customer_id                                         # the column being tested
+        data_tests:                                                    # the list of tests for this column
+          - relationships:                                        # fails if a sale points to a customer that does not exist
+              arguments:                                          # newer dbt versions require test settings to sit under arguments
+                  to: ref('dim_customers')                            # the table to check against
+                  field: customer_id                                  # the matching column in that table
+      - name: product_id                                          # the column being tested
+        data_tests:                                                    # the list of tests for this column
+          - relationships:                                        # fails if a sale points to a product that does not exist
+              arguments:                                          # newer dbt versions require test settings to sit under arguments
+                  to: ref('dim_products')                             # the table to check against
+                  field: product_id                                   # the matching column in that table
+      - name: order_date                                          # the column being tested
+        data_tests:                                                    # the list of tests for this column
+          - relationships:                                        # fails if a sale falls on a day missing from the calendar
+              arguments:                                          # newer dbt versions require test settings to sit under arguments
+                  to: ref('dim_date')                                 # the table to check against
+                  field: date_day                                     # the matching column in that table
+
+  - name: fct_sessions                                            # the website visits fact table
+    description: "One row per website visit, with product views, cart adds, and whether it ended in a purchase."   # shown in the docs site
+    columns:                                                      # tests for individual columns
+      - name: session_id                                          # the column being tested
+        data_tests: [unique, not_null]                                 # fails if any visit appears twice or has no ID
+
+  - name: fct_orders                                              # the order-level fact table
+    description: "One row per order, with revenue and how many days it took to ship and arrive. Joins to dim_customers and dim_date."   # shown in the docs site
+    columns:                                                      # tests for individual columns
+      - name: order_id                                            # the column being tested
+        data_tests: [unique, not_null]                            # fails if any order appears twice or has no ID
+      - name: order_status                                        # the column being tested
+        data_tests:                                               # the list of tests for this column
+          - accepted_values:                                      # fails if a status appears that is not in the list below
+              arguments:                                          # newer dbt versions require test settings to sit under arguments
+                values: ['Processing', 'Shipped', 'Complete', 'Cancelled', 'Returned']   # the only allowed statuses
+      - name: customer_id                                         # the column being tested
+        data_tests:                                               # the list of tests for this column
+          - relationships:                                        # fails if an order points to a customer that does not exist
+              arguments:                                          # newer dbt versions require test settings to sit under arguments
+                to: ref('dim_customers')                          # the table to check against
+                field: customer_id                                # the matching column in that table
+      - name: order_date                                          # the column being tested
+        data_tests:                                               # the list of tests for this column
+          - relationships:                                        # fails if an order falls on a day missing from the calendar
+              arguments:                                          # newer dbt versions require test settings to sit under arguments
+                to: ref('dim_date')                               # the table to check against
+                field: date_day                                   # the matching column in that table

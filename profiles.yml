@@ -1,0 +1,12 @@
+thelook_dbt:                      # must match the profile name in dbt_project.yml
+  target: dev                     # which of the connections below to use by default
+  outputs:                        # the list of connections
+    dev:                          # your one connection, named dev
+      type: bigquery              # tells dbt it is talking to BigQuery
+      method: oauth               # signs in with your Google account through the gcloud tool
+      project: thelook-dbt-517021    # your Google Cloud project ID
+      dataset: thelook_analytics  # the BigQuery dataset dbt creates to hold your models
+      location: US                # must be US because the public theLook data lives in the US
+      threads: 4                  # how many models dbt builds at the same time
+      job_execution_timeout_seconds: 300   # stops any single query that runs longer than 5 minutes
+      priority: interactive       # runs queries right away instead of queuing them

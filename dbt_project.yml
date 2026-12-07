@@ -1,0 +1,15 @@
+name: thelook_dbt                 # the name of this dbt project
+version: "1.0.0"                  # a version number for your own tracking
+config-version: 2                 # tells dbt which format this file uses
+profile: thelook_dbt              # points to the connection settings in profiles.yml with this same name
+
+model-paths: ["models"]           # tells dbt the SQL models live in the models folder
+
+clean-targets: ["target", "dbt_packages"]   # folders that "dbt clean" deletes, both are rebuilt automatically
+
+models:                           # settings that apply to groups of models
+  thelook_dbt:                    # applies to every model in this project
+    staging:                      # applies to every model in models/staging
+      +materialized: view         # builds staging models as views, saved queries that take no storage
+    marts:                        # applies to every model in models/marts
+      +materialized: table        # builds mart models as real tables, so dashboards load fast

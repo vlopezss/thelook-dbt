@@ -1,0 +1,37 @@
+version: 2                                    # the file format version dbt expects
+
+models:                                       # descriptions and tests for each staging model
+  - name: stg_users                           # the cleaned customers table
+    description: "One row per customer account, renamed and trimmed from the raw users table."   # shown in the docs site
+    columns:                                  # tests for individual columns
+      - name: customer_id                     # the column being tested
+        data_tests: [unique, not_null]             # fails if any ID repeats or is missing
+
+  - name: stg_orders                          # the cleaned orders table
+    description: "One row per order."         # shown in the docs site
+    columns:                                  # tests for individual columns
+      - name: order_id                        # the column being tested
+        data_tests: [unique, not_null]             # fails if any order ID repeats or is missing
+
+  - name: stg_order_items                     # the cleaned order items table
+    description: "One row per item sold."     # shown in the docs site
+    columns:                                  # tests for individual columns
+      - name: order_item_id                   # the column being tested
+        data_tests: [unique, not_null]             # fails if any item ID repeats or is missing
+      - name: item_status                     # the column being tested
+        data_tests:                                # the list of tests for this column
+          - accepted_values:                  # fails if a value appears that is not in the list below
+              arguments:                      # newer dbt versions require test settings to sit under arguments
+                values: ['Processing', 'Shipped', 'Complete', 'Cancelled', 'Returned']   # the only allowed statuses
+
+  - name: stg_products                        # the cleaned products table
+    description: "One row per product in the catalog."   # shown in the docs site
+    columns:                                  # tests for individual columns
+      - name: product_id                      # the column being tested
+        data_tests: [unique, not_null]             # fails if any product ID repeats or is missing
+
+  - name: stg_events                          # the cleaned website events table
+    description: "One row per action a visitor took on the website."   # shown in the docs site
+    columns:                                  # tests for individual columns
+      - name: event_id                        # the column being tested
+        data_tests: [unique, not_null]             # fails if any event ID repeats or is missing
